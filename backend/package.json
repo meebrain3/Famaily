@@ -1,0 +1,14 @@
+{
+  "name": "famaily-cloudflare-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "migrate:local": "wrangler d1 migrations apply famaily-db --local",
+    "migrate:remote": "wrangler d1 migrations apply famaily-db --remote",
+    "check": "node --check src/index.js"
+  },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}
