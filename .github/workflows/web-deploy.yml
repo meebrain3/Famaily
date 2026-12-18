@@ -1,42 +1,44 @@
-name: Deploy Famaily Website
+name: Publish Famaily Website Release
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "website/**"
-      - ".github/workflows/web-deploy.yml"
+    tags:
+      - "website-v*"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "رقم إصدار الموقع، مثال 1.0.0"
+        required: true
+        default: "1.0.0"
+        type: string
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: famaily-pages
-  cancel-in-progress: true
+  group: famaily-website-release
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  release:
+    name: Package and publish website
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
+      - name: Prepare website ZIP
+        run: |
+          test -f website/index.html
+          cd website
+          zip -r ../famaily-website.zip .
 
-      - name: Upload website
-        uses: actions/upload-pages-artifact@v3
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          path: website
-
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && format('website-v{0}', inputs.version) || github.ref_name }}
+          name: ${{ github.event_name == 'workflow_dispatch' && format('Famaily Website v{0}', inputs.version) || format('Famaily Website {0}', github.ref_name) }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: famaily-website.zip
+          fail_on_unmatched_files: true
