@@ -82,21 +82,33 @@ fun AylaWahdaApp() {
                 bottomBar = {
                     NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
                         val navItems = listOf(
-                            Triple("الرئيسية", Icons.Default.Home, 0),
-                            Triple("أضف عرض", Icons.Default.AddCircle, 1),
-                            Triple("الرسائل", Icons.Default.Forum, 2),
-                            Triple("حسابي", Icons.Default.Person, 3)
+                            listOf("الرئيسية", Icons.Default.Home, 0, Forest),
+                            listOf("أضف عرض", Icons.Default.AddCircle, 1, Coral),
+                            listOf("الرسائل", Icons.Default.Forum, 2, Purple),
+                            listOf("حسابي", Icons.Default.Person, 3, Blue)
                         )
-                        navItems.forEach { (label, icon, index) ->
+                        navItems.forEach { item ->
+                            val label = item[0] as String
+                            val icon = item[1] as ImageVector
+                            val index = item[2] as Int
+                            val iconTint = item[3] as Color
                             NavigationBarItem(
                                 selected = selected == index,
                                 onClick = { selected = index },
                                 icon = {
-                                    Icon(
-                                        icon,
-                                        contentDescription = label,
-                                        modifier = Modifier.size(23.dp)
-                                    )
+                                    Box(
+                                        Modifier.size(36.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(iconTint.copy(alpha = if (selected == index) .18f else .10f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            icon,
+                                            contentDescription = label,
+                                            tint = iconTint,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
                                 },
                                 label = { Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
                                 colors = NavigationBarItemDefaults.colors(
@@ -139,7 +151,7 @@ private fun HomeScreen(modifier: Modifier, search: String, onSearch: (String) ->
                     Modifier.size(46.dp).clip(CircleShape).background(Color.White.copy(alpha = .16f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.NotificationsNone, null, tint = Color.White, modifier = Modifier.size(25.dp))
+                    Icon(Icons.Default.NotificationsActive, null, tint = Color(0xFFFFD166), modifier = Modifier.size(25.dp))
                 }
             }
             Spacer(Modifier.height(18.dp))
@@ -174,7 +186,7 @@ private fun HomeScreen(modifier: Modifier, search: String, onSearch: (String) ->
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("تصفح التصنيفات", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.weight(1f))
-            Icon(Icons.Default.GridView, null, tint = Forest, modifier = Modifier.size(20.dp))
+            Icon(Icons.Default.GridView, null, tint = Purple, modifier = Modifier.size(20.dp))
         }
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
