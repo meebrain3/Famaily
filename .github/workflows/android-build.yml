@@ -1,4 +1,4 @@
-name: Android CI
+name: Build and Release Famaily Android
 
 on:
   push:
@@ -10,21 +10,29 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
+  push_tags:
+    tags:
+      - "android-v*"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "رقم إصدار التطبيق، مثال 1.0.1"
+        required: true
+        default: "1.0.0"
+        type: string
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: android-build-${{ github.ref }}
-  cancel-in-progress: true
+  group: famaily-android-build-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Build Android APKs
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-
+    timeout-minutes: 35
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -43,12 +51,29 @@ jobs:
       - name: Build debug and release APKs
         run: gradle --no-daemon -p android assembleDebug assembleRelease
 
-      - name: Upload APK artifacts
+      - name: Prepare APK files
+        run: |
+          mkdir -p release-files
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-files/Famaily-Android.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk release-files/Famaily-Android-release-unsigned.apk
+
+      - name: Upload APK build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: famaily-android-apks
-          path: |
-            android/app/build/outputs/apk/debug/*.apk
-            android/app/build/outputs/apk/release/*.apk
+          path: release-files/*.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+
+      - name: Publish Android GitHub Release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (github.event_name == 'workflow_dispatch' && format('android-v{0}', inputs.version) || format('android-build-{0}', github.run_number)) }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('Famaily Android {0}', github.ref_name) || (github.event_name == 'workflow_dispatch' && format('Famaily Android v{0}', inputs.version) || format('Famaily Android build {0}', github.run_number)) }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: |
+            release-files/Famaily-Android.apk
+            release-files/Famaily-Android-release-unsigned.apk
+          fail_on_unmatched_files: true
