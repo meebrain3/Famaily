@@ -6,13 +6,12 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
+    tags:
+      - "android-v*"
   pull_request:
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
-  push_tags:
-    tags:
-      - "android-v*"
   workflow_dispatch:
     inputs:
       version:
