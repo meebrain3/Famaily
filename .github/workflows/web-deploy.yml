@@ -2,6 +2,10 @@ name: Publish Famaily Website Release
 
 on:
   push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - ".github/workflows/web-deploy.yml"
     tags:
       - "website-v*"
   workflow_dispatch:
@@ -36,8 +40,8 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && format('website-v{0}', inputs.version) || github.ref_name }}
-          name: ${{ github.event_name == 'workflow_dispatch' && format('Famaily Website v{0}', inputs.version) || format('Famaily Website {0}', github.ref_name) }}
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && format('website-v{0}', inputs.version) || (startsWith(github.ref, 'refs/tags/') && github.ref_name || format('website-v{0}', github.run_number)) }}
+          name: ${{ github.event_name == 'workflow_dispatch' && format('Famaily Website v{0}', inputs.version) || (startsWith(github.ref, 'refs/tags/') && format('Famaily Website {0}', github.ref_name) || format('Famaily Website build {0}', github.run_number)) }}
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: famaily-website.zip
