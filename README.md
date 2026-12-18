@@ -1,25 +1,28 @@
-# Famaily — عائلة واحدة
+# عائلة واحدة — Famaily
 
-منصة لتبادل الأشياء الزائدة بين أفراد المجتمع، بواجهة عربية RTL على الويب وAndroid.
+تطبيق Android أصلي لتبادل الأشياء الزائدة بين أفراد المجتمع.
 
-## هيكل المستودع
-- `website/`: نسخة ويب متجاوبة عربية RTL، منشورة عبر GitHub Pages workflow.
-- `android/`: تطبيق Android باستخدام Kotlin وJetpack Compose.
-- `backend/`: API باستخدام Cloudflare Workers.
-- `backend/migrations/`: مخطط قاعدة بيانات Cloudflare D1.
-- `backend/docs/`: توثيق مسارات API.
+## التقنية الأساسية
+- Kotlin
+- Jetpack Compose وMaterial 3
+- Android Studio / Gradle
+- Application ID: `com.aylawahda.app`
+- الحد الأدنى Android 7.0 (API 24)
 
-## تشغيل نسخة الويب محليًا
-افتح `website/index.html` في المتصفح. النسخة الحالية تعرض بيانات تجريبية، وتتيح البحث والتصفية وإضافة عرض محليًا داخل الصفحة.
+## فتح المشروع وبناؤه
+1. افتح مجلد `android/` في Android Studio.
+2. نفّذ Gradle Sync.
+3. شغّل التطبيق على جهاز أو محاكي، أو نفّذ `assembleDebug`.
 
-## نشر الموقع
-يعمل GitHub Actions workflow باسم **Deploy Famaily Website** عند تحديث `website/` على فرع `main`، أو يدويًا من تبويب Actions. بعد نجاح أول نشر، يظهر رابط الموقع في تفاصيل عملية النشر. قد يتطلب GitHub Pages تفعيل صلاحية النشر من إعدادات المستودع.
+## تنزيل APK
+عند كل تحديث لتطبيق Android على فرع `main`، يقوم GitHub Actions ببناء التطبيق ونشر APK في صفحة Releases:
+https://github.com/meebrain3/Famaily/releases
 
-## تشغيل Android
-افتح مجلد `android/` في Android Studio، ثم نفّذ Gradle Sync وشغّل التطبيق على جهاز أو محاكي.
+ملف `Famaily-Android.apk` هو نسخة Debug قابلة للتثبيت وموقعة بمفتاح Debug الذي ينشئه Gradle تلقائيًا.
+أما `Famaily-Android-release-unsigned.apk` فهي نسخة Release غير موقعة، وتحتاج إعداد مفتاح توقيع قبل توزيعها كتطبيق إنتاجي.
 
-## إعداد الباك إند
-راجع `backend/README.md` لإعداد Cloudflare D1 وR2 وWorkers.
+## بنية الخادم
+مجلد `backend/` خدمة API اختيارية مبنية على Cloudflare Workers مع D1 وR2. هذه خدمة خلفية منفصلة عن تطبيق الهاتف؛ واجهة المستخدم وتطبيق العميل Android أصليان بـ Kotlin. يلزم إعداد ونشر الخدمة وربط التطبيق بها قبل تفعيل الحسابات والتبادل الفعلي.
 
 ## الحالة
-الويب وAndroid واجهتان تأسيسيتان ببيانات تجريبية. لم يتم نشر Worker أو ربط الواجهات بعنوان API الفعلي بعد. يجب استكمال المصادقة وتدفق إنشاء الحسابات واختبارات الصلاحيات قبل تفعيل النشر العام والتبادل الحقيقي.
+تطبيق Android هو المنتج الأساسي. لا توجد عملية نشر ويب ضمن مسار الإصدار. لا تضع مفاتيح توقيع أو أسرار API داخل المستودع.
