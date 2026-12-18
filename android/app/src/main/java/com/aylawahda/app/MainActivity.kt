@@ -231,7 +231,7 @@ private fun CategoryTile(title: String, emoji: String, tint: Color) {
             .clickable { }.padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(Modifier.size(42.dp).clip(CircleShape).background(tint.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(tint.copy(alpha = .16f)), contentAlignment = Alignment.Center) {
             Text(emoji, fontSize = 22.sp)
         }
         Spacer(Modifier.height(7.dp))
