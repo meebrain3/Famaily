@@ -1,0 +1,22 @@
+name = "famaily-api"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "famaily-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "famaily-media"
+
+[vars]
+APP_ORIGIN = "*"
+MAX_UPLOAD_BYTES = "8388608"
+
+# Configure a real app origin before production.
+# Set JWT_SECRET with: npx wrangler secret put JWT_SECRET
+# Optional: R2_PUBLIC_BASE_URL as a Worker variable for public media URLs.
